@@ -21,6 +21,9 @@ fn policy(script: &str) -> Vec<&str> {
         "--user=65534:65534",
         "--pids-limit=48",
         "--memory=192m",
+        "--memory-swap=192m",
+        "--ulimit=nofile=128:128",
+        "--log-driver=none",
         "--cpus=1",
         "--tmpfs=/work:rw,nosuid,nodev,size=32m,mode=1777",
         "-w",
@@ -34,7 +37,10 @@ fn policy(script: &str) -> Vec<&str> {
     ]
 }
 fn run(a: &[String]) -> Result<()> {
-    ensure!(a.len() == 2, "see --help");
+    ensure!(
+        a.len() == 2 && !a[1].trim().is_empty() && a[1].len() <= 32768,
+        "see --help"
+    );
     let args = policy(&a[1]);
     match a[0].as_str() {
         "plan" => println!("{args:#?}"),
@@ -51,7 +57,15 @@ fn fixed_policy() {
     let args = policy("--privileged");
     assert_eq!(args.last(), Some(&"--privileged"));
     let image = args.iter().position(|x| *x == "alpine:3.22").unwrap();
-    for flag in ["--network=none", "--read-only", "--cap-drop=ALL", "--rm"] {
+    for flag in [
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--rm",
+        "--memory-swap=192m",
+        "--log-driver=none",
+        "--user=65534:65534",
+    ] {
         assert!(args[..image].contains(&flag))
     }
     assert!(!args[..image].contains(&"--privileged"))
