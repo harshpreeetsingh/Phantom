@@ -1,5 +1,13 @@
 name: Verify
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+    tags: ['**']
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -17,3 +25,5 @@ jobs:
       - run: cargo +stable build --release --locked
       - run: docker pull alpine:3.22
       - run: target/release/phantom run 'test ! -w /etc && test -w /work && test ! -e /sys/class/net/eth0'
+      - name: Exercise the release binary
+        run: python3 smoke.py target/release/phantom
