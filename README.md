@@ -17,3 +17,7 @@ Inspect the launch policy with plan. Run requires Docker and a local Alpine imag
 ## Development
 
 Run `cargo test` for regression checks and `cargo run -- --help` for this guide. MIT licensed.
+
+## Community
+
+[Join the Discord](https://discord.gg/yzRuSd8bgT) for setup help, troubleshooting and ideas. Mention **Phantom** in **#app-support**. Use GitHub Issues for reproducible bugs and report security concerns privately.
